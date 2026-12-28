@@ -311,23 +311,45 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const NORMAL_MISSIONS = [
-      "Brinde sempre usando a mão não dominante.",
-      "Elogie a mesma peça de roupa de 3 pessoas diferentes.",
-      "Só responda perguntas começando com 'Olha, sendo bem sincero...'.",
-      "Comece a sussurrar uma contagem regressiva no meio de uma conversa.",
-      "Cumprimente cada pessoa nova com um aperto de mão inventado.",
-      "Peça um conselho amoroso ou financeiro bem específico para 2 convidados.",
-      "Use a palavra 'resiliência' pelo menos 3 vezes antes da meia-noite.",
-      "Finja que esqueceu o nome de alguém que você conhece bem por 10 segundos."
-    ];
+const NORMAL_MISSIONS = [
+  "Sempre que alguém disser 'ano novo', faça uma reverência dramática de 3 segundos com a mão no peito.",
+  "Ande pelo ambiente carregando uma fruta (uva, maçã ou laranja) como se fosse um bichinho de estimação.",
+  "Sempre que alguém pegar comida, elogie a escolha como um jurado exigente de reality show de culinária.",
+  "Fique completamente imóvel em pose de estátua por 5 segundos sempre que rirem alto perto de você.",
+  "Responda qualquer pergunta simples sussurrando como se estivesse contando um segredo de Estado.",
+  "Sempre que alguém levantar da sua roda, troque imediatamente de cadeira com ar de total inocência.",
+  "Mantenha um sorriso exagerado de comercial de pasta de dente sempre que alguém estiver te olhando.",
+  "Sempre que alguém falar '2027' ou 'próximo ano', jogue um beijo no ar com dramaticidade.",
+  "Segure o prato ou guardanapo sempre com os dois mindinhos exageradamente empinados.",
+  "Sempre que alguém te abraçar, dê três tapinhas bem lentos e pesados nas costas dizendo 'força, guerreiro(a)'.",
+  "Fale sempre apontando para o nada como se estivesse apresentando um telejornal ao vivo.",
+  "Sempre que alguém tirar foto, faça uma pose de capa de revista de moda (mesmo se não for para você).",
+  "Comece toda nova conversa dizendo 'Senta que lá vem história...' mesmo que a pessoa já esteja sentada.",
+  "Sempre que alguém perguntar 'tudo bem?', responda suspirando fundo como se tivesse acabado de correr uma maratona.",
+  "Sempre que alguém bocejar ou falar que está cansado, dê um grito baixo de incentivo tipo técnico de futebol.",
+  "Use um guardanapo dobrado no pulso ou na mão como se fosse um acessório de gala chiquérrimo.",
+  "Sempre que a música mudar, faça uma análise crítica de 5 segundos sobre a batida como um DJ profissional.",
+  "Termine toda frase importante piscando os dois olhos bem devagar.",
+  "Sempre que alguém elogiar sua roupa, dê uma voltinha completa de passarela na hora.",
+  "Fique com os óculos (ou dedos imitando óculos) na ponta do nariz sempre que alguém contar uma fofoca ou história.",
+  "Sempre que alguém disser 'festa', aplauda devagar por 3 segundos com cara de aprovação máxima.",
+  "Fale sempre encostando a mão livre no queixo como se estivesse resolvendo um enigma impossível."
+];
 
-    const SPICY_MISSIONS = [
-      "Convença 3 pessoas a fazerem um brinde falso (sem encostar os copos) com cara de emoção.",
-      "Faça 3 previsões absurdas para o próximo ano mantendo expressão 100% séria.",
-      "Consiga uma selfie em grupo onde todo mundo faz careta sem explicar o motivo.",
-      "Faça um discurso de agradecimento de 20 segundos como se tivesse acabado de ganhar um prêmio."
-    ];
+const SPICY_MISSIONS = [
+  "Sempre que alguém disser 'grande' ou 'tamanho', faça um comentário de duplo sentido +18 com cara de paisagem.",
+  "Faça uma contagem regressiva teatral de 5 até 1 em voz alta sempre que o silêncio bater na roda.",
+  "Sempre que alguém perguntar as horas, dê um palpite completamente absurdo e defenda que o relógio dela está quebrado.",
+  "Fale com sotaque exagerado (de novela ou filme dublado) toda vez que puxarem assunto diretamente com você.",
+  "Sempre que alguém falar de 'beijo', 'peguei' ou 'crush', morda o lábio inferior e solte um 'hmm, safadeza...' bem audível.",
+  "Sempre que alguém mencionar metas ou promessas, invente uma superstição absurda e exija que a pessoa faça na hora.",
+  "Sempre que alguém rir de algo que você disse, peça aplausos ou um 'bis' com cara séria.",
+  "Faça cara de choque e indignação absoluta sempre que alguém disser que a comida ou bebida está boa.",
+  "Sempre que alguém mencionar 'cama', 'noite' ou 'deitar', faça uma piada de duplo sentido +18 sem rir.",
+  "Responda a qualquer elogio dizendo 'isso é o que todo ex fala' com expressão de mártir.",
+  "Sempre que alguém disser 'calma', comece a abanar a pessoa freneticamente com um guardanapo como se ela fosse desmaiar.",
+  "Sempre que alguém disser 'duro' ou 'mole', engasgue levemente e mude de assunto como se tivesse sido flagrado."
+];
 
     const SESSION_KEY = "missao_secreta_session_v2";
     let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
