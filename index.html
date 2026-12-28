@@ -502,7 +502,22 @@ const SPICY_MISSIONS = [
             <div class="user-name">${escapeHtml(p.nome)}</div>
             <span class="badge" style="margin:0;">${statusLabel}</span>
           `;
-          btn.onclick = () => {
+          btn.onclick = async () => {
+            if (!p.pinPessoal) {
+              const novoPin = prompt(`Olá, ${p.nome}! Crie um PIN de 4 dígitos para proteger sua missão secreta:`);
+              if (!novoPin || !novoPin.trim()) return;
+              const pinLimpo = novoPin.trim();
+              await updateDoc(doc(db, "salas", roomCode, "jogadores", d.id), {
+                pinPessoal: pinLimpo
+              });
+            } else {
+              const tentativa = prompt(`Digite o PIN de ${p.nome} para abrir a missão secreta:`);
+              if (tentativa === null) return;
+              if (tentativa.trim() !== String(p.pinPessoal)) {
+                return alert("PIN incorreto! Essa missão está protegida.");
+              }
+            }
+
             session = { room: roomCode, playerId: d.id, name: p.nome, foto: p.foto || "" };
             localStorage.setItem(SESSION_KEY, JSON.stringify(session));
             subscribeRoom(roomCode);
@@ -718,13 +733,20 @@ const SPICY_MISSIONS = [
                 <div class="muted-small">${p.confirmada ? (p.dificuldade === "spicy" ? "Escolheu SPICY" : "Escolheu Normal") : "Ainda não escolheu"}</div>
               </div>
             </div>
-            <button class="btn-danger" type="button" style="padding:0.45rem 0.75rem; font-size:0.82rem;">Remover</button>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button class="btn-secondary btn-reset-pin" type="button" style="padding:0.45rem 0.75rem; font-size:0.82rem;">Resetar PIN</button>
+              <button class="btn-danger btn-remove" type="button" style="padding:0.45rem 0.75rem; font-size:0.82rem;">Remover</button>
+            </div>
           `;
-          row.querySelector("button").onclick = () => deleteDoc(doc(db, "salas", room, "jogadores", d.id));
+          row.querySelector(".btn-reset-pin").onclick = async () => {
+            await updateDoc(doc(db, "salas", room, "jogadores", d.id), { pinPessoal: "" });
+            alert(`PIN de ${p.nome} zerado! Na próxima vez a pessoa poderá criar um novo.`);
+          };
+          row.querySelector(".btn-remove").onclick = () => deleteDoc(doc(db, "salas", room, "jogadores", d.id));
           container.appendChild(row);
         });
       });
-    };
+
 
     $("btn-add-player").onclick = async () => {
       if (!hostUnlockedRoom) return;
@@ -745,6 +767,7 @@ const SPICY_MISSIONS = [
         await setDoc(doc(db, "salas", hostUnlockedRoom, "jogadores", playerId), {
           nome: name,
           foto,
+          pinPessoal: "",
           missao: "",
           dificuldade: "normal",
           confirmada: false,
