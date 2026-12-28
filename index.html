@@ -104,6 +104,13 @@
       text-align: center;
     }
     .user-card:hover { border-color: var(--accent); }
+    .user-card.spicy {
+      border: 2px solid transparent;
+      background:
+        linear-gradient(#1b1019, #1b1019) padding-box,
+        linear-gradient(135deg, #ff2a5f, #ff7b00, #ffd000) border-box;
+      box-shadow: 0 0 18px rgba(255, 65, 54, 0.22);
+    }
     .user-name { font-weight: 700; font-size: 0.95rem; word-break: break-word; }
 
     /* 3 Cartões */
@@ -454,16 +461,30 @@
           grid.innerHTML = `<p class="muted-small" style="grid-column:1/-1;">Nenhum participante cadastrado nesta sala ainda.</p>`;
           return;
         }
-        snap.forEach((d) => {
+                snap.forEach((d) => {
           const p = d.data();
+          const isSpicy = p.confirmada && p.dificuldade === "spicy";
+          const statusLabel = !p.confirmada
+            ? "Ainda não escolheu"
+            : isSpicy
+              ? "SPICY • Difícil"
+              : "NORMAL";
+
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "user-card";
+          btn.className = `user-card ${isSpicy ? "spicy" : ""}`;
           btn.innerHTML = `
             ${avatarHtml(p.nome, p.foto, "avatar-lg")}
             <div class="user-name">${escapeHtml(p.nome)}</div>
-            <span class="muted-small">${p.confirmada ? "Já escolheu ✓" : "Disponível"}</span>
+            <span class="badge" style="margin:0;">${statusLabel}</span>
           `;
+          btn.onclick = () => {
+            session = { room: roomCode, playerId: d.id, name: p.nome, foto: p.foto || "" };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            subscribeRoom(roomCode);
+          };
+          grid.appendChild(btn);
+        });
           btn.onclick = () => {
             session = { room: roomCode, playerId: d.id, name: p.nome, foto: p.foto || "" };
             localStorage.setItem(SESSION_KEY, JSON.stringify(session));
