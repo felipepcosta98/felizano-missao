@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Missão Secreta — Ano Novo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131c33;
+      --card-2: #1b2746;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #facc15;
+      --ok: #22c55e;
+      --border: #2a3a63;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b264b 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.25rem;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    h1, h2, h3 { margin: 0 0 0.5rem; }
+    p { color: var(--muted); margin: 0 0 0.85rem; line-height: 1.45; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    input {
+      width: 100%;
+      padding: 0.8rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d1426;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    button {
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 0;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0b1020;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.85rem; color: var(--text);
+    }
+
+    /* 3 Cartões */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin: 0.85rem 0 1rem;
+    }
+    .mission-card {
+      background: var(--card-2);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 155px;
+    }
+    .mission-card.selected {
+      outline: 3px solid var(--accent);
+      transform: translateY(-2px);
+    }
+    .mission-card.spicy {
+      border: 2px solid transparent;
+      background:
+        linear-gradient(#24121d, #24121d) padding-box,
+        linear-gradient(135deg, #ff2a5f, #ff7b00, #ffd000) border-box;
+      box-shadow: 0 0 22px rgba(255, 65, 54, 0.25);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: #0d1426;
+      color: #cbd5e1;
+      margin-bottom: 0.6rem;
+      width: fit-content;
+    }
+    .spicy .badge {
+      background: rgba(255, 123, 0, 0.2);
+      color: #ffb36b;
+    }
+    .mission-box {
+      background: #0d1426;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      margin: 0.75rem 0 1rem;
+    }
+    .player-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      background: #0d1426;
+      border: 1px solid var(--border);
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .player-item.spicy-row {
+      border-color: #ff7b00;
+    }
+    .hidden { display: none !important; }
+    .muted-small { font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>Missão Secreta — Ano Novo</h1>
+        <span class="muted-small" id="status-text">Pronto para entrar na sala</span>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <span class="pill hidden" id="room-pill"></span>
+        <button class="btn-secondary" id="btn-host-toggle" type="button">Painel Anfitrião</button>
+        <button class="btn-secondary hidden" id="btn-leave" type="button">Sair</button>
+      </div>
+    </div>
+
+    <!-- 1. ENTRADA -->
+    <section class="box" id="view-join">
+      <h2>Entrar na festa</h2>
+      <p>Use o mesmo código de sala que o anfitrião combinou. Cada pessoa escolhe entre 3 cartões (2 normais e 1 <strong>Spicy</strong>).</p>
+      <div class="row">
+        <input id="input-name" placeholder="Seu nome ou apelido" maxlength="30" />
+        <input id="input-room" placeholder="Código da sala (ex: VIRADA27)" maxlength="20" />
+      </div>
+      <button id="btn-join" type="button" style="width:100%;">Entrar na sala</button>
+    </section>
+
+    <!-- 2. SORTEIO (3 CARTÕES) -->
+    <section class="box hidden" id="view-draw">
+      <h2>Escolha sua missão</h2>
+      <p>Clique em <strong>Gerar 3 cartões</strong> para ver 2 missões normais e 1 <strong>Spicy</strong>. Depois de confirmar, ela fica travada até a revelação.</p>
+      <button id="btn-generate" type="button">Gerar 3 cartões</button>
+      <div class="cards-grid" id="cards-grid"></div>
+      <button id="btn-confirm" type="button" class="btn-ok" disabled>Confirmar missão escolhida</button>
+    </section>
+
+    <!-- 3. MISSÃO ATIVA -->
+    <section class="box hidden" id="view-active">
+      <div class="topbar" style="margin-bottom:0.25rem;">
+        <h2>Sua missão secreta</h2>
+        <span class="pill" id="active-badge"></span>
+      </div>
+      <div class="mission-box">
+        <div id="active-mission-text" style="font-size:1.15rem; font-weight:600;"></div>
+      </div>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <button id="btn-toggle-done" type="button" class="btn-ok">Marcar como cumprida</button>
+        <span class="muted-small" style="align-self:center;" id="reveal-wait-msg">Aguardando o anfitrião liberar a revelação...</span>
+      </div>
+    </section>
+
+    <!-- 4. REVELAÇÃO (TODOS) -->
+    <section class="box hidden" id="view-reveal">
+      <h2>Revelação da noite!</h2>
+      <p>Confira a missão de cada convidado e quem encarou os cartões <strong>Spicy</strong>.</p>
+      <div id="reveal-list"></div>
+    </section>
+
+    <!-- 5. PAINEL DO ANFITRIÃO -->
+    <section class="box hidden" id="view-host">
+      <h2>Painel do Anfitrião</h2>
+      <div id="host-auth">
+        <p>Informe o PIN da sala (se a sala ainda não existir, ele será criado com o PIN digitado).</p>
+        <div class="row">
+          <input id="host-room" placeholder="Código da sala (ex: VIRADA27)" />
+          <input id="host-pin" type="password" placeholder="PIN do anfitrião (ex: 2027)" />
+        </div>
+        <button id="btn-host-login" type="button">Acessar painel</button>
+      </div>
+
+      <div id="host-controls" class="hidden">
+        <div class="topbar">
+          <span class="pill" id="host-room-label"></span>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button id="btn-toggle-reveal" type="button" class="btn-ok">Liberar Revelação</button>
+            <button id="btn-close-host" type="button" class="btn-secondary">Fechar painel</button>
+          </div>
+        </div>
+        <p class="muted-small">As missões ficam ocultas aqui até a revelação para você não perder a graça.</p>
+        <div id="host-players-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      collection, onSnapshot, getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // SUBSTITUA PELO SEU firebaseConfig DO CONSOLE DO FIREBASE
+    const firebaseConfig = {
+		apiKey: "AIzaSyDATwGNCOSJHqPbKyVvIUHHeZENfljmQ08",
+		authDomain: "felizanomissao.firebaseapp.com",
+		projectId: "felizanomissao",
+		storageBucket: "felizanomissao.firebasestorage.app",
+		messagingSenderId: "793767394242",
+		appId: "1:793767394242:web:f98b6c2c2290dda960345b"};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const NORMAL_MISSIONS = [
+      "Brinde sempre usando a mão não dominante.",
+      "Elogie a mesma peça de roupa de 3 pessoas diferentes.",
+      "Só responda perguntas começando com 'Olha, sendo bem sincero...'.",
+      "Comece a sussurrar uma contagem regressiva no meio de uma conversa.",
+      "Cumprimente cada pessoa nova com um aperto de mão inventado.",
+      "Peça um conselho amoroso ou financeiro bem específico para 2 convidados.",
+      "Use a palavra 'resiliência' pelo menos 3 vezes antes da meia-noite.",
+      "Finja que esqueceu o nome de alguém que você conhece bem por 10 segundos."
+    ];
+
+    const SPICY_MISSIONS = [
+      "Convença 3 pessoas a fazerem um brinde falso (sem encostar os copos) com cara de emoção.",
+      "Faça 3 previsões absurdas para o próximo ano mantendo expressão 100% séria.",
+      "Consiga uma selfie em grupo onde todo mundo faz careta sem explicar o motivo.",
+      "Faça um discurso de agradecimento de 20 segundos como se tivesse acabado de ganhar um prêmio."
+    ];
+
+    const SESSION_KEY = "missao_secreta_session_v1";
+    let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    let draftedCards = [];
+    let selectedCard = null;
+    let roomData = null;
+    let currentPlayer = null;
+    let hostUnlockedRoom = null;
+
+    let unsubRoom = null;
+    let unsubPlayer = null;
+    let unsubPlayersList = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function normRoom(code) {
+      return (code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    }
+
+    function pickRandom(list, count, excludeSet = new Set()) {
+      const available = list.filter((m) => !excludeSet.has(m));
+      const pool = available.length >= count ? available : [...list];
+      const copy = [...pool];
+      const picked = [];
+      while (picked.length < count && copy.length) {
+        const i = Math.floor(Math.random() * copy.length);
+        picked.push(copy.splice(i, 1)[0]);
+      }
+      return picked;
+    }
+
+    async function getUsedMissionsInRoom(roomCode) {
+      const snap = await getDocs(collection(db, "salas", roomCode, "jogadores"));
+      const used = new Set();
+      snap.forEach((d) => {
+        const data = d.data();
+        if (data.missao) used.add(data.missao);
+      });
+      return used;
+    }
+
+    function renderCards() {
+      const grid = $("cards-grid");
+      grid.innerHTML = "";
+      selectedCard = null;
+      $("btn-confirm").disabled = true;
+
+      draftedCards.forEach((card, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `mission-card ${card.difficulty === "spicy" ? "spicy" : ""}`;
+        btn.innerHTML = `
+          <span class="badge">${card.difficulty === "spicy" ? "Spicy • Difícil" : "Normal"}</span>
+          <div>${card.text}</div>
+        `;
+        btn.onclick = () => {
+          grid.querySelectorAll(".mission-card").forEach((el) => el.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedCard = card;
+          $("btn-confirm").disabled = false;
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateViews() {
+      const inRoom = Boolean(session?.room && session?.playerId);
+      $("room-pill").classList.toggle("hidden", !inRoom);
+      $("btn-leave").classList.toggle("hidden", !inRoom);
+      if (inRoom) {
+        $("room-pill").textContent = `Sala ${session.room} • ${session.name}`;
+      }
+
+      $("view-join").classList.toggle("hidden", inRoom);
+      $("view-draw").classList.add("hidden");
+      $("view-active").classList.add("hidden");
+      $("view-reveal").classList.add("hidden");
+
+      if (!inRoom) return;
+
+      if (roomData?.revelacaoLiberada) {
+        $("view-reveal").classList.remove("hidden");
+        return;
+      }
+
+      if (currentPlayer?.confirmada) {
+        $("view-active").classList.remove("hidden");
+        $("active-badge").textContent = currentPlayer.dificuldade === "spicy" ? "SPICY" : "NORMAL";
+        $("active-mission-text").textContent = currentPlayer.missao;
+        $("btn-toggle-done").textContent = currentPlayer.cumprida ? "Cumprida ✓ (desfazer)" : "Marcar como cumprida";
+      } else {
+        $("view-draw").classList.remove("hidden");
+      }
+    }
+
+    function subscribeRoom(roomCode) {
+      if (unsubRoom) unsubRoom();
+      if (unsubPlayersList) unsubPlayersList();
+
+      const roomRef = doc(db, "salas", roomCode);
+      unsubRoom = onSnapshot(roomRef, (snap) => {
+        roomData = snap.exists() ? snap.data() : null;
+        if (roomData?.revelacaoLiberada) {
+          subscribeRevealList(roomCode);
+        }
+        if (hostUnlockedRoom === roomCode) {
+          $("btn-toggle-reveal").textContent = roomData?.revelacaoLiberada
+            ? "Ocultar Revelação"
+            : "Liberar Revelação";
+        }
+        updateViews();
+      });
+
+      if (session?.playerId) {
+        if (unsubPlayer) unsubPlayer();
+        const playerRef = doc(db, "salas", roomCode, "jogadores", session.playerId);
+        unsubPlayer = onSnapshot(playerRef, (snap) => {
+          currentPlayer = snap.exists() ? snap.data() : null;
+          updateViews();
+        });
+      }
+    }
+
+    function subscribeRevealList(roomCode) {
+      if (unsubPlayersList) unsubPlayersList();
+      unsubPlayersList = onSnapshot(collection(db, "salas", roomCode, "jogadores"), (snap) => {
+        const list = $("reveal-list");
+        list.innerHTML = "";
+        snap.forEach((d) => {
+          const p = d.data();
+          if (!p.confirmada) return;
+          const row = document.createElement("div");
+          row.className = `player-item ${p.dificuldade === "spicy" ? "spicy-row" : ""}`;
+          row.innerHTML = `
+            <div>
+              <strong>${p.nome}</strong>
+              <span class="badge" style="margin-left:0.4rem;">${p.dificuldade === "spicy" ? "SPICY" : "NORMAL"}</span>
+              <div class="muted-small" style="margin-top:0.25rem;">${p.missao}</div>
+            </div>
+            <span class="pill">${p.cumprida ? "Cumprida ✓" : "Não marcada"}</span>
+          `;
+          list.appendChild(row);
+        });
+      });
+    }
+
+    $("btn-join").onclick = async () => {
+      const name = $("input-name").value.trim();
+      const room = normRoom($("input-room").value);
+      if (!name || !room) return alert("Preencha seu nome e o código da sala.");
+
+      const roomRef = doc(db, "salas", room);
+      const roomSnap = await getDoc(roomRef);
+      if (!roomSnap.exists()) {
+        await setDoc(roomRef, { nome: room, revelacaoLiberada: false, pinAnfitriao: "2027" });
+      }
+
+      const playerId = `${name.toLowerCase().replace(/[^a-z0-9]/g, "_")}_${Date.now().toString(36)}`;
+      await setDoc(doc(db, "salas", room, "jogadores", playerId), {
+        nome: name,
+        missao: "",
+        dificuldade: "normal",
+        confirmada: false,
+        cumprida: false
+      });
+
+      session = { room, playerId, name };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      subscribeRoom(room);
+    };
+
+    $("btn-generate").onclick = async () => {
+      const used = await getUsedMissionsInRoom(session.room);
+      const normals = pickRandom(NORMAL_MISSIONS, 2, used).map((text) => ({ text, difficulty: "normal" }));
+      const [spicyText] = pickRandom(SPICY_MISSIONS, 1, used);
+      draftedCards = [...normals, { text: spicyText, difficulty: "spicy" }].sort(() => Math.random() - 0.5);
+      renderCards();
+    };
+
+    $("btn-confirm").onclick = async () => {
+      if (!selectedCard || !session) return;
+      await updateDoc(doc(db, "salas", session.room, "jogadores", session.playerId), {
+        missao: selectedCard.text,
+        dificuldade: selectedCard.difficulty,
+        confirmada: true
+      });
+    };
+
+    $("btn-toggle-done").onclick = async () => {
+      if (!currentPlayer || !session) return;
+      await updateDoc(doc(db, "salas", session.room, "jogadores", session.playerId), {
+        cumprida: !currentPlayer.cumprida
+      });
+    };
+
+    $("btn-leave").onclick = () => {
+      localStorage.removeItem(SESSION_KEY);
+      session = null;
+      currentPlayer = null;
+      updateViews();
+    };
+
+    // ANFITRIÃO
+    $("btn-host-toggle").onclick = () => {
+      $("view-host").classList.toggle("hidden");
+      if (session?.room) $("host-room").value = session.room;
+    };
+    $("btn-close-host").onclick = () => $("view-host").classList.add("hidden");
+
+    $("btn-host-login").onclick = async () => {
+      const room = normRoom($("host-room").value);
+      const pin = $("host-pin").value.trim();
+      if (!room || !pin) return alert("Informe sala e PIN.");
+
+      const roomRef = doc(db, "salas", room);
+      const snap = await getDoc(roomRef);
+      if (!snap.exists()) {
+        await setDoc(roomRef, { nome: room, revelacaoLiberada: false, pinAnfitriao: pin });
+      } else if (snap.data().pinAnfitriao !== pin) {
+        return alert("PIN incorreto.");
+      }
+
+      hostUnlockedRoom = room;
+      $("host-auth").classList.add("hidden");
+      $("host-controls").classList.remove("hidden");
+      $("host-room-label").textContent = `Sala ${room}`;
+      subscribeRoom(room);
+
+      onSnapshot(collection(db, "salas", room, "jogadores"), (playersSnap) => {
+        const container = $("host-players-list");
+        container.innerHTML = "";
+        playersSnap.forEach((d) => {
+          const p = d.data();
+          const row = document.createElement("div");
+          row.className = "player-item";
+          row.innerHTML = `
+            <div>
+              <strong>${p.nome}</strong>
+              <span class="muted-small"> • ${p.confirmada ? (p.dificuldade === "spicy" ? "Escolheu SPICY" : "Escolheu Normal") : "Ainda sorteando"}</span>
+            </div>
+            <button class="btn-danger" type="button" style="padding:0.45rem 0.75rem; font-size:0.82rem;">Remover</button>
+          `;
+          row.querySelector("button").onclick = () => deleteDoc(doc(db, "salas", room, "jogadores", d.id));
+          container.appendChild(row);
+        });
+      });
+    };
+
+    $("btn-toggle-reveal").onclick = async () => {
+      if (!hostUnlockedRoom) return;
+      const roomRef = doc(db, "salas", hostUnlockedRoom);
+      await updateDoc(roomRef, { revelacaoLiberada: !roomData?.revelacaoLiberada });
+    };
+
+    if (session?.room && session?.playerId) {
+      subscribeRoom(session.room);
+    }
+    updateViews();
+  </script>
+</body>
+</html>
