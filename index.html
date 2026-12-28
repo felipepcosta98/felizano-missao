@@ -13,6 +13,7 @@
       --muted: #94a3b8;
       --accent: #facc15;
       --ok: #22c55e;
+      --danger: #ef4444;
       --border: #2a3a63;
     }
     * { box-sizing: border-box; }
@@ -24,7 +25,7 @@
       min-height: 100vh;
       padding: 1.25rem;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 820px; margin: 0 auto; }
     .box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -37,7 +38,7 @@
     p { color: var(--muted); margin: 0 0 0.85rem; line-height: 1.45; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-    input {
+    input, select {
       width: 100%;
       padding: 0.8rem 0.9rem;
       border-radius: 12px;
@@ -47,12 +48,13 @@
       font-size: 1rem;
       margin-bottom: 0.75rem;
     }
+    input[type="file"] { padding: 0.55rem; font-size: 0.9rem; }
     button {
       padding: 0.8rem 1rem;
       border-radius: 12px;
       border: 0;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       cursor: pointer;
       background: var(--accent);
       color: #0b1020;
@@ -62,13 +64,47 @@
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn-ok { background: var(--ok); color: #052e16; }
-    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
     .pill {
-      display: inline-flex; align-items: center; gap: 0.4rem;
+      display: inline-flex; align-items: center; gap: 0.45rem;
       background: var(--card-2); border: 1px solid var(--border);
-      padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.85rem; color: var(--text);
+      padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.85rem; color: var(--text);
     }
+
+    /* Avatares */
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--border); background: #0d1426; flex-shrink: 0;
+    }
+    .avatar-lg { width: 68px; height: 68px; }
+    .avatar-sm { width: 24px; height: 24px; border-width: 1px; }
+    .avatar-placeholder {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--accent); background: #1f2b4d;
+    }
+
+    /* Grade de seleção de perfil */
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .user-card {
+      background: #0d1426;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 0.9rem 0.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text);
+      text-align: center;
+    }
+    .user-card:hover { border-color: var(--accent); }
+    .user-name { font-weight: 700; font-size: 0.95rem; word-break: break-word; }
 
     /* 3 Cartões */
     .cards-grid {
@@ -135,11 +171,17 @@
       margin-bottom: 0.55rem;
       flex-wrap: wrap;
     }
-    .player-item.spicy-row {
-      border-color: #ff7b00;
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+      min-width: 200px;
     }
+    .player-item.spicy-row { border-color: #ff7b00; }
     .hidden { display: none !important; }
     .muted-small { font-size: 0.85rem; color: var(--muted); }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 1rem 0; }
   </style>
 </head>
 <body>
@@ -147,24 +189,28 @@
     <div class="topbar">
       <div>
         <h1>Missão Secreta — Ano Novo</h1>
-        <span class="muted-small" id="status-text">Pronto para entrar na sala</span>
+        <span class="muted-small" id="status-text">Escolha uma sala para participar</span>
       </div>
-      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
         <span class="pill hidden" id="room-pill"></span>
         <button class="btn-secondary" id="btn-host-toggle" type="button">Painel Anfitrião</button>
-        <button class="btn-secondary hidden" id="btn-leave" type="button">Sair</button>
+        <button class="btn-secondary hidden" id="btn-leave" type="button">Trocar perfil</button>
       </div>
     </div>
 
-    <!-- 1. ENTRADA -->
+    <!-- 1. ENTRADA (MENU DE SALAS + SELEÇÃO DE PERFIL) -->
     <section class="box" id="view-join">
       <h2>Entrar na festa</h2>
-      <p>Use o mesmo código de sala que o anfitrião combinou. Cada pessoa escolhe entre 3 cartões (2 normais e 1 <strong>Spicy</strong>).</p>
-      <div class="row">
-        <input id="input-name" placeholder="Seu nome ou apelido" maxlength="30" />
-        <input id="input-room" placeholder="Código da sala (ex: VIRADA27)" maxlength="20" />
+      <p>Selecione a sala criada pelo anfitrião e clique no seu perfil para começar.</p>
+      <label class="muted-small" for="select-room">Sala da festa</label>
+      <select id="select-room">
+        <option value="">Carregando salas...</option>
+      </select>
+      <div id="profiles-section" class="hidden">
+        <p class="muted-small" style="margin-bottom:0.25rem;">Quem é você?</p>
+        <div id="users-grid" class="users-grid"></div>
       </div>
-      <button id="btn-join" type="button" style="width:100%;">Entrar na sala</button>
+      <p id="no-rooms-msg" class="muted-small hidden">Nenhuma sala criada ainda. Peça para o anfitrião criar a sala no Painel Anfitrião.</p>
     </section>
 
     <!-- 2. SORTEIO (3 CARTÕES) -->
@@ -187,7 +233,7 @@
       </div>
       <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
         <button id="btn-toggle-done" type="button" class="btn-ok">Marcar como cumprida</button>
-        <span class="muted-small" style="align-self:center;" id="reveal-wait-msg">Aguardando o anfitrião liberar a revelação...</span>
+        <span class="muted-small" style="align-self:center;">Aguardando o anfitrião liberar a revelação...</span>
       </div>
     </section>
 
@@ -200,14 +246,18 @@
 
     <!-- 5. PAINEL DO ANFITRIÃO -->
     <section class="box hidden" id="view-host">
-      <h2>Painel do Anfitrião</h2>
+      <div class="topbar">
+        <h2>Painel do Anfitrião</h2>
+        <button id="btn-close-host" type="button" class="btn-secondary">Fechar painel</button>
+      </div>
+
       <div id="host-auth">
-        <p>Informe o PIN da sala (se a sala ainda não existir, ele será criado com o PIN digitado).</p>
+        <p>Crie uma nova sala ou acesse uma sala existente usando o PIN do anfitrião.</p>
         <div class="row">
-          <input id="host-room" placeholder="Código da sala (ex: VIRADA27)" />
+          <input id="host-room" placeholder="Código da sala (ex: VIRADA27)" maxlength="20" />
           <input id="host-pin" type="password" placeholder="PIN do anfitrião (ex: 2027)" />
         </div>
-        <button id="btn-host-login" type="button">Acessar painel</button>
+        <button id="btn-host-login" type="button">Criar / Acessar sala</button>
       </div>
 
       <div id="host-controls" class="hidden">
@@ -215,9 +265,20 @@
           <span class="pill" id="host-room-label"></span>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button id="btn-toggle-reveal" type="button" class="btn-ok">Liberar Revelação</button>
-            <button id="btn-close-host" type="button" class="btn-secondary">Fechar painel</button>
+            <button id="btn-host-logout" type="button" class="btn-secondary">Trocar sala</button>
           </div>
         </div>
+
+        <hr class="divider" />
+        <h3>Cadastrar participante</h3>
+        <div class="row">
+          <input id="new-player-name" placeholder="Nome do convidado" maxlength="30" />
+          <input id="new-player-photo" type="file" accept="image/*" />
+        </div>
+        <button id="btn-add-player" type="button">Adicionar participante</button>
+
+        <hr class="divider" />
+        <h3>Participantes cadastrados</h3>
         <p class="muted-small">As missões ficam ocultas aqui até a revelação para você não perder a graça.</p>
         <div id="host-players-list"></div>
       </div>
@@ -231,14 +292,14 @@
       collection, onSnapshot, getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // SUBSTITUA PELO SEU firebaseConfig DO CONSOLE DO FIREBASE
     const firebaseConfig = {
-		apiKey: "AIzaSyDATwGNCOSJHqPbKyVvIUHHeZENfljmQ08",
-		authDomain: "felizanomissao.firebaseapp.com",
-		projectId: "felizanomissao",
-		storageBucket: "felizanomissao.firebasestorage.app",
-		messagingSenderId: "793767394242",
-		appId: "1:793767394242:web:f98b6c2c2290dda960345b"};
+      apiKey: "AIzaSyDATwGNCOSJHqPbKyVvIUHHeZENfljmQ08",
+      authDomain: "felizanomissao.firebaseapp.com",
+      projectId: "felizanomissao",
+      storageBucket: "felizanomissao.firebasestorage.app",
+      messagingSenderId: "793767394242",
+      appId: "1:793767394242:web:f98b6c2c2290dda960345b"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -261,7 +322,7 @@
       "Faça um discurso de agradecimento de 20 segundos como se tivesse acabado de ganhar um prêmio."
     ];
 
-    const SESSION_KEY = "missao_secreta_session_v1";
+    const SESSION_KEY = "missao_secreta_session_v2";
     let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
     let draftedCards = [];
     let selectedCard = null;
@@ -269,14 +330,54 @@
     let currentPlayer = null;
     let hostUnlockedRoom = null;
 
+    let unsubRoomsSelect = null;
+    let unsubRoomProfiles = null;
     let unsubRoom = null;
     let unsubPlayer = null;
-    let unsubPlayersList = null;
+    let unsubRevealList = null;
+    let unsubHostPlayers = null;
 
     const $ = (id) => document.getElementById(id);
 
     function normRoom(code) {
       return (code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function avatarHtml(name, foto, sizeClass = "") {
+      if (foto) {
+        return `<img class="avatar ${sizeClass}" src="${foto}" alt="${escapeHtml(name)}" />`;
+      }
+      const initial = (name || "?").trim().charAt(0).toUpperCase();
+      return `<div class="avatar avatar-placeholder ${sizeClass}">${escapeHtml(initial)}</div>`;
+    }
+
+    // Comprime a imagem no navegador para caber facilmente no Firestore gratuito
+    function compressImage(file, maxSize = 220, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function pickRandom(list, count, excludeSet = new Set()) {
@@ -301,19 +402,91 @@
       return used;
     }
 
+    // Carrega o menu selecionável de salas em tempo real
+    function subscribeRoomsMenu() {
+      if (unsubRoomsSelect) unsubRoomsSelect();
+      unsubRoomsSelect = onSnapshot(collection(db, "salas"), (snap) => {
+        const select = $("select-room");
+        const prev = select.value;
+        select.innerHTML = "";
+
+        if (snap.empty) {
+          select.innerHTML = `<option value="">Nenhuma sala disponível</option>`;
+          $("no-rooms-msg").classList.remove("hidden");
+          $("profiles-section").classList.add("hidden");
+          return;
+        }
+
+        $("no-rooms-msg").classList.add("hidden");
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "— Selecione uma sala —";
+        select.appendChild(placeholder);
+
+        snap.forEach((d) => {
+          const opt = document.createElement("option");
+          opt.value = d.id;
+          opt.textContent = d.data().nome || d.id;
+          select.appendChild(opt);
+        });
+
+        if ([...select.options].some((o) => o.value === prev)) {
+          select.value = prev;
+        }
+      });
+    }
+
+    $("select-room").onchange = () => {
+      const roomCode = $("select-room").value;
+      if (unsubRoomProfiles) unsubRoomProfiles();
+      const grid = $("users-grid");
+      grid.innerHTML = "";
+
+      if (!roomCode) {
+        $("profiles-section").classList.add("hidden");
+        return;
+      }
+
+      $("profiles-section").classList.remove("hidden");
+      unsubRoomProfiles = onSnapshot(collection(db, "salas", roomCode, "jogadores"), (snap) => {
+        grid.innerHTML = "";
+        if (snap.empty) {
+          grid.innerHTML = `<p class="muted-small" style="grid-column:1/-1;">Nenhum participante cadastrado nesta sala ainda.</p>`;
+          return;
+        }
+        snap.forEach((d) => {
+          const p = d.data();
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "user-card";
+          btn.innerHTML = `
+            ${avatarHtml(p.nome, p.foto, "avatar-lg")}
+            <div class="user-name">${escapeHtml(p.nome)}</div>
+            <span class="muted-small">${p.confirmada ? "Já escolheu ✓" : "Disponível"}</span>
+          `;
+          btn.onclick = () => {
+            session = { room: roomCode, playerId: d.id, name: p.nome, foto: p.foto || "" };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            subscribeRoom(roomCode);
+          };
+          grid.appendChild(btn);
+        });
+      });
+    };
+
     function renderCards() {
       const grid = $("cards-grid");
       grid.innerHTML = "";
       selectedCard = null;
       $("btn-confirm").disabled = true;
 
-      draftedCards.forEach((card, idx) => {
+      draftedCards.forEach((card) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `mission-card ${card.difficulty === "spicy" ? "spicy" : ""}`;
         btn.innerHTML = `
           <span class="badge">${card.difficulty === "spicy" ? "Spicy • Difícil" : "Normal"}</span>
-          <div>${card.text}</div>
+          <div>${escapeHtml(card.text)}</div>
         `;
         btn.onclick = () => {
           grid.querySelectorAll(".mission-card").forEach((el) => el.classList.remove("selected"));
@@ -329,8 +502,14 @@
       const inRoom = Boolean(session?.room && session?.playerId);
       $("room-pill").classList.toggle("hidden", !inRoom);
       $("btn-leave").classList.toggle("hidden", !inRoom);
+
       if (inRoom) {
-        $("room-pill").textContent = `Sala ${session.room} • ${session.name}`;
+        const foto = currentPlayer?.foto || session.foto || "";
+        const nome = currentPlayer?.nome || session.name;
+        $("room-pill").innerHTML = `${avatarHtml(nome, foto, "avatar-sm")} <span>${escapeHtml(session.room)} • ${escapeHtml(nome)}</span>`;
+        $("status-text").textContent = "Conectado à sala em tempo real";
+      } else {
+        $("status-text").textContent = "Escolha uma sala para participar";
       }
 
       $("view-join").classList.toggle("hidden", inRoom);
@@ -357,7 +536,7 @@
 
     function subscribeRoom(roomCode) {
       if (unsubRoom) unsubRoom();
-      if (unsubPlayersList) unsubPlayersList();
+      if (unsubRevealList) unsubRevealList();
 
       const roomRef = doc(db, "salas", roomCode);
       unsubRoom = onSnapshot(roomRef, (snap) => {
@@ -377,15 +556,23 @@
         if (unsubPlayer) unsubPlayer();
         const playerRef = doc(db, "salas", roomCode, "jogadores", session.playerId);
         unsubPlayer = onSnapshot(playerRef, (snap) => {
-          currentPlayer = snap.exists() ? snap.data() : null;
+          if (!snap.exists()) {
+            // Participante removido pelo anfitrião
+            localStorage.removeItem(SESSION_KEY);
+            session = null;
+            currentPlayer = null;
+            updateViews();
+            return;
+          }
+          currentPlayer = snap.data();
           updateViews();
         });
       }
     }
 
     function subscribeRevealList(roomCode) {
-      if (unsubPlayersList) unsubPlayersList();
-      unsubPlayersList = onSnapshot(collection(db, "salas", roomCode, "jogadores"), (snap) => {
+      if (unsubRevealList) unsubRevealList();
+      unsubRevealList = onSnapshot(collection(db, "salas", roomCode, "jogadores"), (snap) => {
         const list = $("reveal-list");
         list.innerHTML = "";
         snap.forEach((d) => {
@@ -394,10 +581,13 @@
           const row = document.createElement("div");
           row.className = `player-item ${p.dificuldade === "spicy" ? "spicy-row" : ""}`;
           row.innerHTML = `
-            <div>
-              <strong>${p.nome}</strong>
-              <span class="badge" style="margin-left:0.4rem;">${p.dificuldade === "spicy" ? "SPICY" : "NORMAL"}</span>
-              <div class="muted-small" style="margin-top:0.25rem;">${p.missao}</div>
+            <div class="player-info">
+              ${avatarHtml(p.nome, p.foto)}
+              <div>
+                <strong>${escapeHtml(p.nome)}</strong>
+                <span class="badge" style="margin-left:0.4rem;">${p.dificuldade === "spicy" ? "SPICY" : "NORMAL"}</span>
+                <div class="muted-small" style="margin-top:0.25rem;">${escapeHtml(p.missao)}</div>
+              </div>
             </div>
             <span class="pill">${p.cumprida ? "Cumprida ✓" : "Não marcada"}</span>
           `;
@@ -405,31 +595,6 @@
         });
       });
     }
-
-    $("btn-join").onclick = async () => {
-      const name = $("input-name").value.trim();
-      const room = normRoom($("input-room").value);
-      if (!name || !room) return alert("Preencha seu nome e o código da sala.");
-
-      const roomRef = doc(db, "salas", room);
-      const roomSnap = await getDoc(roomRef);
-      if (!roomSnap.exists()) {
-        await setDoc(roomRef, { nome: room, revelacaoLiberada: false, pinAnfitriao: "2027" });
-      }
-
-      const playerId = `${name.toLowerCase().replace(/[^a-z0-9]/g, "_")}_${Date.now().toString(36)}`;
-      await setDoc(doc(db, "salas", room, "jogadores", playerId), {
-        nome: name,
-        missao: "",
-        dificuldade: "normal",
-        confirmada: false,
-        cumprida: false
-      });
-
-      session = { room, playerId, name };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      subscribeRoom(room);
-    };
 
     $("btn-generate").onclick = async () => {
       const used = await getUsedMissionsInRoom(session.room);
@@ -459,27 +624,34 @@
       localStorage.removeItem(SESSION_KEY);
       session = null;
       currentPlayer = null;
+      if (unsubPlayer) unsubPlayer();
       updateViews();
     };
 
-    // ANFITRIÃO
+    // PAINEL DO ANFITRIÃO
     $("btn-host-toggle").onclick = () => {
       $("view-host").classList.toggle("hidden");
-      if (session?.room) $("host-room").value = session.room;
     };
     $("btn-close-host").onclick = () => $("view-host").classList.add("hidden");
+
+    $("btn-host-logout").onclick = () => {
+      hostUnlockedRoom = null;
+      if (unsubHostPlayers) unsubHostPlayers();
+      $("host-controls").classList.add("hidden");
+      $("host-auth").classList.remove("hidden");
+    };
 
     $("btn-host-login").onclick = async () => {
       const room = normRoom($("host-room").value);
       const pin = $("host-pin").value.trim();
-      if (!room || !pin) return alert("Informe sala e PIN.");
+      if (!room || !pin) return alert("Informe o código da sala e o PIN.");
 
       const roomRef = doc(db, "salas", room);
       const snap = await getDoc(roomRef);
       if (!snap.exists()) {
         await setDoc(roomRef, { nome: room, revelacaoLiberada: false, pinAnfitriao: pin });
       } else if (snap.data().pinAnfitriao !== pin) {
-        return alert("PIN incorreto.");
+        return alert("PIN incorreto para esta sala.");
       }
 
       hostUnlockedRoom = room;
@@ -488,17 +660,25 @@
       $("host-room-label").textContent = `Sala ${room}`;
       subscribeRoom(room);
 
-      onSnapshot(collection(db, "salas", room, "jogadores"), (playersSnap) => {
+      if (unsubHostPlayers) unsubHostPlayers();
+      unsubHostPlayers = onSnapshot(collection(db, "salas", room, "jogadores"), (playersSnap) => {
         const container = $("host-players-list");
         container.innerHTML = "";
+        if (playersSnap.empty) {
+          container.innerHTML = `<p class="muted-small">Nenhum participante cadastrado ainda.</p>`;
+          return;
+        }
         playersSnap.forEach((d) => {
           const p = d.data();
           const row = document.createElement("div");
           row.className = "player-item";
           row.innerHTML = `
-            <div>
-              <strong>${p.nome}</strong>
-              <span class="muted-small"> • ${p.confirmada ? (p.dificuldade === "spicy" ? "Escolheu SPICY" : "Escolheu Normal") : "Ainda sorteando"}</span>
+            <div class="player-info">
+              ${avatarHtml(p.nome, p.foto)}
+              <div>
+                <strong>${escapeHtml(p.nome)}</strong>
+                <div class="muted-small">${p.confirmada ? (p.dificuldade === "spicy" ? "Escolheu SPICY" : "Escolheu Normal") : "Ainda não escolheu"}</div>
+              </div>
             </div>
             <button class="btn-danger" type="button" style="padding:0.45rem 0.75rem; font-size:0.82rem;">Remover</button>
           `;
@@ -508,12 +688,48 @@
       });
     };
 
+    $("btn-add-player").onclick = async () => {
+      if (!hostUnlockedRoom) return;
+      const name = $("new-player-name").value.trim();
+      const photoFile = $("new-player-photo").files[0];
+      if (!name) return alert("Digite o nome do convidado.");
+
+      const btn = $("btn-add-player");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      try {
+        let foto = "";
+        if (photoFile) {
+          foto = await compressImage(photoFile, 220, 0.72);
+        }
+        const playerId = `${name.toLowerCase().replace(/[^a-z0-9]/g, "_")}_${Date.now().toString(36)}`;
+        await setDoc(doc(db, "salas", hostUnlockedRoom, "jogadores", playerId), {
+          nome: name,
+          foto,
+          missao: "",
+          dificuldade: "normal",
+          confirmada: false,
+          cumprida: false
+        });
+        $("new-player-name").value = "";
+        $("new-player-photo").value = "";
+      } catch (err) {
+        console.error(err);
+        alert("Não foi possível cadastrar o participante.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Adicionar participante";
+      }
+    };
+
     $("btn-toggle-reveal").onclick = async () => {
       if (!hostUnlockedRoom) return;
       const roomRef = doc(db, "salas", hostUnlockedRoom);
       await updateDoc(roomRef, { revelacaoLiberada: !roomData?.revelacaoLiberada });
     };
 
+    subscribeRoomsMenu();
     if (session?.room && session?.playerId) {
       subscribeRoom(session.room);
     }
