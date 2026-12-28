@@ -337,19 +337,21 @@ const NORMAL_MISSIONS = [
 ];
 
 const SPICY_MISSIONS = [
-  "Sempre que alguém disser 'grande' ou 'tamanho', faça um comentário de duplo sentido +18 com cara de paisagem.",
+  "Sempre que alguém disser 'feliz', levante o que estiver segurando como um troféu e agradeça ao 'público' com voz emocionada por 5 segundos.",
   "Faça uma contagem regressiva teatral de 5 até 1 em voz alta sempre que o silêncio bater na roda.",
   "Sempre que alguém perguntar as horas, dê um palpite completamente absurdo e defenda que o relógio dela está quebrado.",
   "Fale com sotaque exagerado (de novela ou filme dublado) toda vez que puxarem assunto diretamente com você.",
-  "Sempre que alguém falar de 'beijo', 'peguei' ou 'crush', morda o lábio inferior e solte um 'hmm, safadeza...' bem audível.",
   "Sempre que alguém mencionar metas ou promessas, invente uma superstição absurda e exija que a pessoa faça na hora.",
   "Sempre que alguém rir de algo que você disse, peça aplausos ou um 'bis' com cara séria.",
   "Faça cara de choque e indignação absoluta sempre que alguém disser que a comida ou bebida está boa.",
-  "Sempre que alguém mencionar 'cama', 'noite' ou 'deitar', faça uma piada de duplo sentido +18 sem rir.",
+  "Sempre que alguém encostar no próprio rosto, imite o movimento em câmera lenta como se fosse um espelho.",
   "Responda a qualquer elogio dizendo 'isso é o que todo ex fala' com expressão de mártir.",
   "Sempre que alguém disser 'calma', comece a abanar a pessoa freneticamente com um guardanapo como se ela fosse desmaiar.",
-  "Sempre que alguém disser 'duro' ou 'mole', engasgue levemente e mude de assunto como se tivesse sido flagrado."
+  "Sempre que alguém contar uma história, interrompa uma única vez no clímax para perguntar um detalhe completamente irrelevante e muito específico.",
+  "Sempre que alguém mencionar 'foto' ou 'selfie', faça uma pose de filme de ação (agachado, olhar sério pro nada) mesmo se não estiver saindo na foto.",
+  "Sempre que puxarem papo com você pela primeira vez na roda, pergunte com total naturalidade qual é a cor da peça íntima da pessoa."
 ];
+
 
     const SESSION_KEY = "missao_secreta_session_v2";
     let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -500,13 +502,6 @@ const SPICY_MISSIONS = [
             <div class="user-name">${escapeHtml(p.nome)}</div>
             <span class="badge" style="margin:0;">${statusLabel}</span>
           `;
-          btn.onclick = () => {
-            session = { room: roomCode, playerId: d.id, name: p.nome, foto: p.foto || "" };
-            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-            subscribeRoom(roomCode);
-          };
-          grid.appendChild(btn);
-        });
           btn.onclick = () => {
             session = { room: roomCode, playerId: d.id, name: p.nome, foto: p.foto || "" };
             localStorage.setItem(SESSION_KEY, JSON.stringify(session));
